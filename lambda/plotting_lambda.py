@@ -11,7 +11,7 @@ from boto3.dynamodb.conditions import Key
 REGION      = os.environ["REGION"]
 BUCKET_NAME = os.environ["BUCKET_NAME"]
 TABLE_NAME  = os.environ["TABLE_NAME"]
-WINDOW_SECS = int(os.environ.get("WINDOW_SECS", 10))
+WINDOW_SECS = int(os.environ.get("WINDOW_SECS", 600))
 PLOT_KEY    = "plots/plot.png"
 
 s3       = boto3.client("s3",         region_name=REGION)

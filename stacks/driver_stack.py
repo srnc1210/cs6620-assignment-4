@@ -8,7 +8,7 @@ from stacks.storage_stack import StorageStack
 
 
 class DriverStack(cdk.Stack):
-    """Driver lambda for creating/deleting files in S3 and invoking plotting API."""
+    """Driver lambda for running the Assignment 4 upload-and-cleanup flow."""
 
     def __init__(
         self,
@@ -26,12 +26,13 @@ class DriverStack(cdk.Stack):
             runtime=_lambda.Runtime.PYTHON_3_12,
             handler="driver_lambda.lambda_handler",
             code=_lambda.Code.from_asset("lambda"),
-            timeout=cdk.Duration.seconds(45),
+            timeout=cdk.Duration.minutes(10),
             memory_size=128,
             environment={
                 "REGION": self.region,
                 "BUCKET_NAME": storage_stack.bucket.bucket_name,
-                "SLEEP_TIME": "2",
+                "SLEEP_TIME": "10",
+                "WAIT_TIMEOUT": "240",
                 "PLOTTING_API": api_stack.plotting_api_url,
                 "PLOTTING_API_STAGE": api_stack.stage_name,
             },
@@ -39,7 +40,14 @@ class DriverStack(cdk.Stack):
 
         driver_lambda.add_to_role_policy(
             iam.PolicyStatement(
-                actions=["s3:PutObject", "s3:DeleteObject"],
+                actions=["s3:ListBucket"],
+                resources=[storage_stack.bucket.bucket_arn],
+            )
+        )
+
+        driver_lambda.add_to_role_policy(
+            iam.PolicyStatement(
+                actions=["s3:PutObject", "s3:GetObject"],
                 resources=[f"{storage_stack.bucket.bucket_arn}/*"],
             )
         )
